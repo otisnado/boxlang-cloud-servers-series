@@ -1,0 +1,10 @@
+#cloud-config
+repo_update: true
+repo_upgrade: all
+
+packages:
+- git
+
+runcmd:
+- rm -rf /web/boxlang-site/wwwroot/*
+- [ sh, -c, 'echo "<bx:output><bx:script>function getInstanceInfo() {bx:http url=\"http://169.254.169.254/latest/api/token\" method=\"PUT\" result=\"tokenResponse\"{bx:httpparam type=\"header\" name=\"X-aws-ec2-metadata-token-ttl-seconds\" value=\"21600\";}var token =  tokenResponse.fileContent;bx:http url=\"http://169.254.169.254/latest/dynamic/instance-identity/document\" result=\"result\"{bx:httpparam type=\"header\" name=\"X-aws-ec2-metadata-token\" value=\"#token#\";}var data = JSONDeserialize( result.fileContent );return data}</bx:script><h1>Hello from  #getInstanceInfo().instanceId# EC2 instance</h1><bx:dump var=\"#getInstanceInfo()#\" expand=\"true\" /></bx:output>" > /web/boxlang-site/wwwroot/index.bxm' ]

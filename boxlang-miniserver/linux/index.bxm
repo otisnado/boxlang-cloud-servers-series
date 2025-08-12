@@ -1,0 +1,14 @@
+<bx:output>
+    <bx:script>
+        function getInstanceInfo() {
+            bx:http url="http://169.254.169.254/latest/dynamic/instance-identity/document" result="result"{
+
+            }
+                var data = JSONDeserialize( result.fileContent );
+                return data
+        }
+    </bx:script>
+    <h1>Hello from  #getInstanceInfo().instanceId# EC2 instance</h1>
+<p>This EC2 instance is running at <b>#getInstanceInfo().region# AWS Region</b> with a size of #getInstanceInfo().instanceType#</p>
+<bx:dump var="#getInstanceInfo()#" expand="true" />
+</bx:output>

@@ -1,0 +1,6 @@
+<powershell>
+$NewAction = New-ScheduledTaskAction -Execute "C:\boxlang\bin\boxlang-miniserver.bat" -Argument "--host 0.0.0.0 --port 80 --webroot C:\inetpub\wwwroot"
+Set-ScheduledTask -TaskName "Start ColdBox Sample Application" -Action $NewAction
+Remove-Item -Path "C:\inetpub\wwwroot\*" -Recurse -Force
+Invoke-WebRequest https://raw.githubusercontent.com/ortus-boxlang/bx-demos/refs/heads/master/miniserver/index.bxm -OutFile C:\inetpub\wwwroot\index.bxm
+</powershell>
