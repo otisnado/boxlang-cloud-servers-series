@@ -4,7 +4,34 @@ repo_upgrade: all
 
 packages:
 - git
+- nano
+
+users:
+- name: boxlang
+  groups: sudo
+  shell: /bin/bash
+  sudo: [ 'ALL=(ALL) NOPASSWD:ALL' ]
+  ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAzvrj6McOr4opj0we3hXCKAI25KOvG1PyYCCH5B+eVw boxlang-samples@boxlang.io
 
 runcmd:
-- rm -rf /web/boxlang-site/wwwroot/*
-- [ sh, -c, 'echo "<bx:output><bx:script>function getInstanceInfo() {bx:http url=\"http://169.254.169.254/latest/api/token\" method=\"PUT\" result=\"tokenResponse\"{bx:httpparam type=\"header\" name=\"X-aws-ec2-metadata-token-ttl-seconds\" value=\"21600\";}var token =  tokenResponse.fileContent;bx:http url=\"http://169.254.169.254/latest/dynamic/instance-identity/document\" result=\"result\"{bx:httpparam type=\"header\" name=\"X-aws-ec2-metadata-token\" value=\"#token#\";}var data = JSONDeserialize( result.fileContent );return data}</bx:script><h1>Hello from  #getInstanceInfo().instanceId# EC2 instance</h1><bx:dump var=\"#getInstanceInfo()#\" expand=\"true\" /></bx:output>" > /web/boxlang-site/wwwroot/index.bxm' ]
+- rm -rf /web/boxlang-site/wwwroot/* && rm -rf /web/boxlang-site/wwwroot/.*
+- chown -R root:boxlang /web/boxlang-site
+- chmod -R 775 /web/boxlang-site
+- |
+  # Format the SSH key to be one line
+  ONE_LINE_KEY="-----BEGIN OPENSSH PRIVATE KEY-----b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZWQyNTUxOQAAACAM764+jHDq+KKY9MHt4VwigCNuSjrxtT8mAgh+QfnlcAAAAKBezDHyXswx8gAAAAtzc2gtZWQyNTUxOQAAACAM764+jHDq+KKY9MHt4VwigCNuSjrxtT8mAgh+QfnlcAAAAEBDDcWwrf1/BuT4NtNk24brUXBlmEcdSsM5Y24TVDcjtgzvrj6McOr4opj0we3hXCKAI25KOvG1PyYCCH5B+eVwAAAAGmJveGxhbmctc2FtcGxlc0Bib3hsYW5nLmlvAQID-----END OPENSSH PRIVATE KEY-----"
+  echo "$ONE_LINE_KEY" | \
+    sed 's/-----BEGIN OPENSSH PRIVATE KEY-----/-----BEGIN OPENSSH PRIVATE KEY-----\n/' | \
+    sed 's/-----END OPENSSH PRIVATE KEY-----/\n-----END OPENSSH PRIVATE KEY-----/' | \
+    sed '/-----BEGIN OPENSSH PRIVATE KEY-----/,/-----END OPENSSH PRIVATE KEY-----/{
+        /-----BEGIN OPENSSH PRIVATE KEY-----/b
+        /-----END OPENSSH PRIVATE KEY-----/b
+        s/.\{64\}/&\n/g
+    }' > /home/boxlang/.ssh/boxlang-samples
+  # Secure SSH key file
+  chown boxlang:boxlang /home/boxlang/.ssh/boxlang-samples
+  chmod 600 /home/boxlang/.ssh/boxlang-samples
+- ssh-keyscan github.com >> /home/boxlang/.ssh/known_hosts
+- chown boxlang:boxlang /home/boxlang/.ssh/known_hosts
+- su - boxlang -c "GIT_SSH_COMMAND=\"ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -i ~/.ssh/boxlang-samples\" git clone git@github.com:otisnado/boxlang-sample.git /web/boxlang-site/wwwroot"

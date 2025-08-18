@@ -1,0 +1,29 @@
+#cloud-config
+repo_update: true
+repo_upgrade: all
+
+packages:
+- git
+- nano
+
+users:
+- name: boxlang
+  groups: sudo
+  shell: /bin/bash
+  sudo: [ 'ALL=(ALL) NOPASSWD:ALL' ]
+  ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAzvrj6McOr4opj0we3hXCKAI25KOvG1PyYCCH5B+eVw boxlang-samples@boxlang.io
+
+runcmd:
+- |
+    find /web/boxlang-site/wwwroot -mindepth 1 -maxdepth 1 ! -name 'server.json' -exec rm -rf {} +
+    cd /web/boxlang-site/wwwroot
+    git init
+    git remote add origin https://github.com/ortus-boxlang/bx-demos.git
+    git pull origin master
+    find . -mindepth 1 -maxdepth 1 ! -name 'webapps' ! -name 'server.json' -exec rm -rf {} +
+    find webapps -mindepth 1 -maxdepth 1 ! -name 'cachedapi' -exec rm -rf {} +
+    mv webapps/cachedapi/* .
+    rm -rf webapps/cachedapi
+- chown -R root:boxlang /web/boxlang-site
+- chmod -R 775 /web/boxlang-site
