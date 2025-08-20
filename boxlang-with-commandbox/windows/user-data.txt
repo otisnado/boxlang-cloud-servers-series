@@ -1,0 +1,26 @@
+<powershell>
+
+# Install Chocolatey
+Set-ExecutionPolicy Bypass -Scope Process -Force;
+iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'));
+
+# Install Git
+choco install git.install
+
+# Delete C:\inetpub\wwwroot
+$path = "C:\inetpub\wwwroot"
+Get-ChildItem $path -Recurse -Force |
+    Where-Object { $_.Name -notin 'server.json', '.cfconfig.json' } |
+    Select-Object FullName
+
+
+Get-ChildItem $path -Recurse -Force |
+    Where-Object { $_.Name -notin 'server.json', '.cfconfig.json' } |
+    Remove-Item -Recurse -Force
+
+Set-Location C:\inetpub\wwwroot
+git init
+git origin add https://github.com/ortus-boxlang/bx-demos.git
+git pull origin master
+
+</powershell>
